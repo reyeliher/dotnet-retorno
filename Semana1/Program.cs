@@ -4,6 +4,7 @@ class Program
 {
     static void Main(string[] args)
     {
+        List<string> opcion = new List<string> { "1: Agregar un gasto", "2: Listar todos", "3: Mostrar el total", "4: Salir" };
         var gasto = new Gasto();
         decimal total = 0m;
         gasto.Fecha = DateTime.Today;
@@ -24,13 +25,64 @@ class Program
         gastos.Add(new Gasto { Fecha = DateTime.Today, Categoria = "Truck wash", Monto = 80.00m, Descripcion = "Wash" });
         //Console.WriteLine($"{gasto.Fecha:d} - {gasto.Categoria}: ${gasto.Monto} ({gasto.Descripcion})");
 
-        foreach (var g in gastos)
+        //foreach (var g in gastos)
+        //{
+        //    Console.WriteLine($"{g.Fecha:d} - {g.Categoria}: ${g.Monto} ({g.Descripcion})");
+        //    total = total + g.Monto;
+        //}
+
+        //Console.WriteLine($"Total de gastos: ${total}");
+
+        
+
+        foreach (var op in opcion)
         {
-            Console.WriteLine($"{g.Fecha:d} - {g.Categoria}: ${g.Monto} ({g.Descripcion})");
-            total = total + g.Monto;
+            Console.WriteLine(op);
         }
 
-        Console.WriteLine($"Total de gastos: ${total}");
+        string input = Console.ReadLine() ?? "";
+
+        while (input != "4")
+        {
+            
+
+            if (input == "1")
+            {
+                Console.WriteLine("Ingrese");
+                Console.WriteLine("Ingrese la fecha del gasto (dd/mm/yyyy):");
+                DateTime fecha = DateTime.Parse(Console.ReadLine());
+                Console.WriteLine("Ingrese la categoría del gasto:");
+                string categoria = Console.ReadLine();
+                Console.WriteLine("Ingrese el monto del gasto:");
+                decimal monto = decimal.Parse(Console.ReadLine());
+                Console.WriteLine("Ingrese una descripción del gasto:");
+                string descripcion = Console.ReadLine();
+                gastos.Add(new Gasto { Fecha = fecha, Categoria = categoria, Monto = monto, Descripcion = descripcion });
+            }
+            else if (input == "2")
+            {
+                foreach (var g in gastos)
+                {
+                    Console.WriteLine($"{g.Fecha:d} - {g.Categoria}: ${g.Monto} ({g.Descripcion})");
+                }
+            }
+            else if (input == "3")
+            {
+                total = 0m;
+                foreach (var g in gastos)
+                {
+                    total += g.Monto;
+                }
+                Console.WriteLine($"Total de gastos: ${total}");
+            }
+
+            foreach (var op in opcion)
+            {
+                Console.WriteLine(op);
+            }
+
+            input = Console.ReadLine() ?? "";
+        }
     }
     
 }
