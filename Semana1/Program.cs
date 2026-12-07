@@ -1,5 +1,7 @@
 ﻿namespace Semana1;
 
+using System.Globalization;
+
 class Program
 {
     static void Main(string[] args)
@@ -48,15 +50,35 @@ class Program
 
             if (input == "1")
             {
-                Console.WriteLine("Ingrese");
-                Console.WriteLine("Ingrese la fecha del gasto (dd/mm/yyyy):");
-                DateTime fecha = DateTime.Parse(Console.ReadLine());
+                DateTime fecha;
+                while (true)
+                {
+                    Console.WriteLine("Ingrese la fecha del gasto (dd/MM/yyyy):");
+                    string textoFecha = Console.ReadLine() ?? "";
+                    if (DateTime.TryParseExact(textoFecha, "dd/MM/yyyy",
+                            CultureInfo.InvariantCulture, DateTimeStyles.None, out fecha))
+                    {
+                        break;
+                    }
+                    Console.WriteLine("Fecha inválida. Use dd/MM/yyyy.");
+                }
                 Console.WriteLine("Ingrese la categoría del gasto:");
-                string categoria = Console.ReadLine();
-                Console.WriteLine("Ingrese el monto del gasto:");
-                decimal monto = decimal.Parse(Console.ReadLine());
+                string categoria = Console.ReadLine() ?? "";
+              
+                Decimal monto;
+                while (true)
+                {
+                    Console.WriteLine("Ingrese el monto del gasto:");
+                    string textoMonto = Console.ReadLine() ?? "";
+                    if (decimal.TryParse(textoMonto, out monto))
+                    {
+                        break;
+                    }
+                    Console.WriteLine("Monto inválido. Escriba solo números, por ejemplo 150.50");
+                }
+               
                 Console.WriteLine("Ingrese una descripción del gasto:");
-                string descripcion = Console.ReadLine();
+                string descripcion = Console.ReadLine() ?? "" ;
                 gastos.Add(new Gasto { Fecha = fecha, Categoria = categoria, Monto = monto, Descripcion = descripcion });
             }
             else if (input == "2")
