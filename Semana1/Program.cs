@@ -6,7 +6,7 @@ class Program
 {
     static void Main(string[] args)
     {
-        List<string> opcion = new List<string> { "1: Agregar un gasto", "2: Listar todos", "3: Mostrar el total", "4: Salir" };
+        List<string> opcion = new List<string> { "1: Agregar un gasto", "2: Listar todos", "3: Mostrar el total","4: Gastos por Categoria", "5: Salir" };
         var gasto = new Gasto();
         decimal total = 0m;
         gasto.Fecha = DateTime.Today;
@@ -25,67 +25,36 @@ class Program
         gastos.Add(new Gasto { Fecha = DateTime.Today, Categoria = "Piezas y partes", Monto = 210.00m, Descripcion = "Radiador" });
         gastos.Add(new Gasto { Fecha = DateTime.Today, Categoria = "Piezas y partes", Monto = 2300.00m, Descripcion = "Gomas traseras" });
         gastos.Add(new Gasto { Fecha = DateTime.Today, Categoria = "Truck wash", Monto = 80.00m, Descripcion = "Wash" });
-        //Console.WriteLine($"{gasto.Fecha:d} - {gasto.Categoria}: ${gasto.Monto} ({gasto.Descripcion})");
 
-        //foreach (var g in gastos)
-        //{
-        //    Console.WriteLine($"{g.Fecha:d} - {g.Categoria}: ${g.Monto} ({g.Descripcion})");
-        //    total = total + g.Monto;
-        //}
+       
 
-        //Console.WriteLine($"Total de gastos: ${total}");
 
-        
 
         foreach (var op in opcion)
         {
             Console.WriteLine(op);
         }
+        Console.WriteLine("\n");
 
         string input = Console.ReadLine() ?? "";
 
-        while (input != "4")
+        while (input != "5")
         {
             
 
             if (input == "1")
             {
-                DateTime fecha;
-                while (true)
-                {
-                    Console.WriteLine("Ingrese la fecha del gasto (dd/MM/yyyy):");
-                    string textoFecha = Console.ReadLine() ?? "";
-                    if (DateTime.TryParseExact(textoFecha, "dd/MM/yyyy",
-                            CultureInfo.InvariantCulture, DateTimeStyles.None, out fecha))
-                    {
-                        break;
-                    }
-                    Console.WriteLine("Fecha inválida. Use dd/MM/yyyy.");
-                }
-                Console.WriteLine("Ingrese la categoría del gasto:");
-                string categoria = Console.ReadLine() ?? "";
-              
-                Decimal monto;
-                while (true)
-                {
-                    Console.WriteLine("Ingrese el monto del gasto:");
-                    string textoMonto = Console.ReadLine() ?? "";
-                    if (decimal.TryParse(textoMonto, out monto))
-                    {
-                        break;
-                    }
-                    Console.WriteLine("Monto inválido. Escriba solo números, por ejemplo 150.50");
-                }
-               
-                Console.WriteLine("Ingrese una descripción del gasto:");
-                string descripcion = Console.ReadLine() ?? "" ;
+                DateTime fecha = LeerFecha();
+                string categoria = LeerTexto("Ingrese la categoría del gasto");
+                Decimal monto = LeerMonto();
+                string descripcion = LeerTexto("Ingrese una descripción del gasto");
                 gastos.Add(new Gasto { Fecha = fecha, Categoria = categoria, Monto = monto, Descripcion = descripcion });
             }
             else if (input == "2")
             {
                 foreach (var g in gastos)
                 {
-                    Console.WriteLine($"{g.Fecha:d} - {g.Categoria}: ${g.Monto} ({g.Descripcion})");
+                    Console.WriteLine($"{g.Fecha:d} - {g.Categoria}: ${g.Monto} ({g.Descripcion}) \n");
                 }
             }
             else if (input == "3")
@@ -96,8 +65,13 @@ class Program
                     total += g.Monto;
                 }
                 Console.WriteLine($"Total de gastos: ${total}");
+                Console.WriteLine("\n");
             }
-
+            else if (input == "4")
+            {
+                GastosPorCategoria(gastos);
+                Console.WriteLine("\n");
+            }
             foreach (var op in opcion)
             {
                 Console.WriteLine(op);
@@ -105,7 +79,63 @@ class Program
 
             input = Console.ReadLine() ?? "";
         }
+
+
     }
-    
+
+    static void GastosPorCategoria(List<Gasto> gastos)
+    {
+        var porCategoria = new Dictionary<string, decimal>();
+
+        foreach (var g in gastos)
+        {
+            if (porCategoria.ContainsKey(g.Categoria))
+                porCategoria[g.Categoria] += g.Monto;
+            else
+                porCategoria[g.Categoria] = g.Monto;
+        }
+
+        foreach (var par in porCategoria)
+            Console.WriteLine($"{par.Key}: ${par.Value:N2}");
+    }
+
+    static DateTime LeerFecha()
+    {
+
+        while (true)
+        {
+            Console.WriteLine("Ingrese la fecha del gasto (dd/MM/yyyy):");
+            string textoFecha = Console.ReadLine() ?? "";
+            if (DateTime.TryParseExact(textoFecha, "dd/MM/yyyy",
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime fecha))
+            {
+                return fecha;
+            }
+            Console.WriteLine("Fecha inválida. Use dd/MM/yyyy.");
+        }
+        
+    }
+    static decimal LeerMonto()
+    {
+        while (true)
+        {
+            Console.WriteLine("Ingrese el monto del gasto:");
+            string textoMonto = Console.ReadLine() ?? "";
+            if (decimal.TryParse(textoMonto, out decimal monto) && monto > 0)
+            {
+                return monto;
+            }
+            Console.WriteLine("Monto inválido. Escriba solo números, por ejemplo 150.50");
+        }
+    }
+
+    static string LeerTexto(string mensaje)
+    {
+        Console.WriteLine(mensaje);
+        string respuesta = Console.ReadLine() ?? "";
+        return respuesta;
+    }
+
+
 }
 
