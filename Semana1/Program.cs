@@ -21,8 +21,8 @@ class Program
         gastos.Add(new Gasto { Fecha = DateTime.Today, Categoria = "Materiales", Monto = 90.00m, Descripcion = "Viaje tierra" });
         gastos.Add(new Gasto { Fecha = DateTime.Today, Categoria = "Materiales", Monto = 90.00m, Descripcion = "Viaje tierra" });
         gastos.Add(new Gasto { Fecha = DateTime.Today, Categoria = "Seguro", Monto = 1200.00m, Descripcion = "Seguro" });
-        gastos.Add(new Gasto { Fecha = DateTime.Today, Categoria = "Combustible", Monto = 120.00m, Descripcion = "Diesel para el camión" });
-        gastos.Add(new Gasto { Fecha = DateTime.Today, Categoria = "Piezas y partes", Monto = 210.00m, Descripcion = "Radiador" });
+        gastos.Add(new GastoCombustible { Fecha = DateTime.Today, Categoria = "Combustible", Monto = 120.00m, Descripcion = "Diesel para el camión", galones = 10.0m, precioPorGalon = 12.00m });
+        gastos.Add(new GastoMantenimiento { Fecha = DateTime.Today, Categoria = "Mantenimiento", Monto = 210.00m, Descripcion = "Radiador", taller = "Taller XYZ" });
         gastos.Add(new Gasto { Fecha = DateTime.Today, Categoria = "Piezas y partes", Monto = 2300.00m, Descripcion = "Gomas traseras" });
         gastos.Add(new Gasto { Fecha = DateTime.Today, Categoria = "Truck wash", Monto = 80.00m, Descripcion = "Wash" });
 
@@ -44,17 +44,68 @@ class Program
 
             if (input == "1")
             {
-                DateTime fecha = LeerFecha();
-                string categoria = LeerTexto("Ingrese la categoría del gasto");
-                Decimal monto = LeerMonto();
-                string descripcion = LeerTexto("Ingrese una descripción del gasto");
-                gastos.Add(new Gasto { Fecha = fecha, Categoria = categoria, Monto = monto, Descripcion = descripcion });
+                List<string> categorias = new List<string> { "1: Combustible", "2: Mantenimiento", "3: Otros" };
+                Console.WriteLine("Seleccione una categoría:");
+
+                foreach (var op in categorias)
+                {
+                    Console.WriteLine(op);
+                }
+                Console.WriteLine("\n");
+
+                int categoriaInput = int.Parse(Console.ReadLine() ?? "3");
+                switch (categoriaInput)
+                {
+                    case 1:
+                        DateTime fechaCombustible = LeerFecha();
+                        string categoriaCombustible = "Combustible";
+                        decimal montoCombustible = LeerMonto("el monto del gasto de combustible");
+                        string descripcionCombustible = LeerTexto("Ingrese una descripción del gasto");
+                        decimal galones = LeerMonto("los galones de combustible");
+                        decimal precioPorGalon = LeerMonto("el precio por galón");
+                        gastos.Add(new GastoCombustible { Fecha = fechaCombustible, Categoria = categoriaCombustible, Monto = montoCombustible, Descripcion = descripcionCombustible, galones = galones, precioPorGalon = precioPorGalon });
+                        break;
+                    case 2:
+                        DateTime fechaMantenimiento = LeerFecha();
+                        string categoriaMantenimiento = "Mantenimiento";
+                        decimal montoMantenimiento = LeerMonto("el monto del gasto de mantenimiento");
+                        string descripcionMantenimiento = LeerTexto("Ingrese una descripción del gasto");
+                        gastos.Add(new GastoMantenimiento { Fecha = fechaMantenimiento, Categoria = categoriaMantenimiento, Monto = montoMantenimiento, Descripcion = descripcionMantenimiento });
+                        break;
+                    case 3:
+                        DateTime fechaOtros = LeerFecha();
+                        string categoriaOtros = "Otros";
+                        decimal montoOtros = LeerMonto("el monto del gasto");
+                        string descripcionOtros = LeerTexto("Ingrese una descripción del gasto");
+                        gastos.Add(new Gasto { Fecha = fechaOtros, Categoria = categoriaOtros, Monto = montoOtros, Descripcion = descripcionOtros });
+                        break;
+                    default:
+                        break;
+                }
+
+                //DateTime fecha = LeerFecha();
+                //string categoria = LeerTexto("Ingrese la categoría del gasto");
+                //Decimal monto = LeerMonto();
+                //string descripcion = LeerTexto("Ingrese una descripción del gasto");
+                //gastos.Add(new Gasto { Fecha = fecha, Categoria = categoria, Monto = monto, Descripcion = descripcion });
             }
             else if (input == "2")
             {
                 foreach (var g in gastos)
-                {
-                    Console.WriteLine($"{g.Fecha:d} - {g.Categoria}: ${g.Monto} ({g.Descripcion}) \n");
+                {   
+                    if(g is GastoCombustible gastoCombustible)
+                    {
+                        Console.WriteLine(gastoCombustible.Describir());
+                    }
+                    else if (g is GastoMantenimiento gastoMantenimiento)
+                    {
+                        Console.WriteLine(gastoMantenimiento.Describir());
+                    }
+                    else
+                    {
+                        Console.WriteLine(g.Describir());
+                    }
+                   // Console.WriteLine($"{g.Fecha:d} - {g.Categoria}: ${g.Monto} ({g.Descripcion}) \n");
                 }
             }
             else if (input == "3")
@@ -115,11 +166,11 @@ class Program
         }
         
     }
-    static decimal LeerMonto()
+    static decimal LeerMonto(string categoria)
     {
         while (true)
         {
-            Console.WriteLine("Ingrese el monto del gasto:");
+            Console.WriteLine($"Ingrese {categoria}:");
             string textoMonto = Console.ReadLine() ?? "";
             if (decimal.TryParse(textoMonto, out decimal monto) && monto > 0)
             {
