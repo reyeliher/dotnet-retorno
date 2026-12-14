@@ -6,10 +6,10 @@ namespace Semana1
 {
     internal class GastoMantenimiento : Gasto
     {
-        public string taller { get; set; } = "";
+        public string Taller { get; set; } = "";
         public override string Describir()
         {
-            return base.Describir() + $" | Taller: {taller}";
+            return base.Describir() + $" | Taller: {Taller}";
         }   
     }
 }

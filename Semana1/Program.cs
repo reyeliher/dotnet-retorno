@@ -6,7 +6,7 @@ class Program
 {
     static void Main(string[] args)
     {
-        List<string> opcion = new List<string> { "1: Agregar un gasto", "2: Listar todos", "3: Mostrar el total","4: Gastos por Categoria", "5: Salir" };
+        List<string> opcion = new List<string> { "1: Agregar un gasto", "2: Listar todos", "3: Mostrar el total","4: Gastos por Categoria", "5: Exportar a CSV","6: Salir" };
         var gasto = new Gasto();
         decimal total = 0m;
         gasto.Fecha = DateTime.Today;
@@ -21,8 +21,8 @@ class Program
         gastos.Add(new Gasto { Fecha = DateTime.Today, Categoria = "Materiales", Monto = 90.00m, Descripcion = "Viaje tierra" });
         gastos.Add(new Gasto { Fecha = DateTime.Today, Categoria = "Materiales", Monto = 90.00m, Descripcion = "Viaje tierra" });
         gastos.Add(new Gasto { Fecha = DateTime.Today, Categoria = "Seguro", Monto = 1200.00m, Descripcion = "Seguro" });
-        gastos.Add(new GastoCombustible { Fecha = DateTime.Today, Categoria = "Combustible", Monto = 120.00m, Descripcion = "Diesel para el camión", galones = 10.0m, precioPorGalon = 12.00m });
-        gastos.Add(new GastoMantenimiento { Fecha = DateTime.Today, Categoria = "Mantenimiento", Monto = 210.00m, Descripcion = "Radiador", taller = "Taller XYZ" });
+        gastos.Add(new GastoCombustible { Fecha = DateTime.Today, Categoria = "Combustible", Monto = 120.00m, Descripcion = "Diesel para el camión", Galones = 10.0m, PrecioPorGalon = 12.00m });
+        gastos.Add(new GastoMantenimiento { Fecha = DateTime.Today, Categoria = "Mantenimiento", Monto = 210.00m, Descripcion = "Radiador", Taller = "Taller XYZ" });
         gastos.Add(new Gasto { Fecha = DateTime.Today, Categoria = "Piezas y partes", Monto = 2300.00m, Descripcion = "Gomas traseras" });
         gastos.Add(new Gasto { Fecha = DateTime.Today, Categoria = "Truck wash", Monto = 80.00m, Descripcion = "Wash" });
 
@@ -38,7 +38,7 @@ class Program
 
         string input = Console.ReadLine() ?? "";
 
-        while (input != "5")
+        while (input != "6")
         {
             
 
@@ -53,7 +53,7 @@ class Program
                 }
                 Console.WriteLine("\n");
 
-                int categoriaInput = int.Parse(Console.ReadLine() ?? "3");
+                int categoriaInput = int.TryParse(Console.ReadLine(), out int numero) ? numero : 0;
                 switch (categoriaInput)
                 {
                     case 1:
@@ -63,13 +63,14 @@ class Program
                         decimal montoCombustible = LeerMonto("el monto del gasto de combustible");                        
                         decimal precioPorGalon = LeerMonto("el precio por galón");
                         decimal galones = montoCombustible / precioPorGalon;
-                        gastos.Add(new GastoCombustible { Fecha = fechaCombustible, Categoria = categoriaCombustible, Monto = montoCombustible, Descripcion = descripcionCombustible, galones = galones, precioPorGalon = precioPorGalon });
+                        gastos.Add(new GastoCombustible { Fecha = fechaCombustible, Categoria = categoriaCombustible, Monto = montoCombustible, Descripcion = descripcionCombustible, Galones = galones, PrecioPorGalon = precioPorGalon });
                         break;
                     case 2:
                         DateTime fechaMantenimiento = LeerFecha();
                         string categoriaMantenimiento = "Mantenimiento";
                         decimal montoMantenimiento = LeerMonto("el monto del gasto de mantenimiento");
                         string descripcionMantenimiento = LeerTexto("Ingrese una descripción del gasto");
+                        string taller = LeerTexto("Ingrese el nombre del taller");
                         gastos.Add(new GastoMantenimiento { Fecha = fechaMantenimiento, Categoria = categoriaMantenimiento, Monto = montoMantenimiento, Descripcion = descripcionMantenimiento });
                         break;
                     case 3:
@@ -80,6 +81,7 @@ class Program
                         gastos.Add(new Gasto { Fecha = fechaOtros, Categoria = categoriaOtros, Monto = montoOtros, Descripcion = descripcionOtros });
                         break;
                     default:
+                        Console.WriteLine("Opción inválida.");
                         break;
                 }
 
@@ -111,6 +113,16 @@ class Program
             {
                 GastosPorCategoria(gastos);
                 Console.WriteLine("\n");
+            }
+            else if (input == "5")
+            {
+                List<string> csvLines = new List<string>();
+                foreach (var g in gastos)
+                {
+                    csvLines.Add(g.ToCsv());
+                }
+                File.WriteAllLines("gastos.csv", csvLines);
+                Console.WriteLine(Path.GetFullPath("gastos.csv"));
             }
             foreach (var op in opcion)
             {
