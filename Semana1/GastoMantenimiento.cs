@@ -9,7 +9,7 @@ namespace Semana1
         public string taller { get; set; } = "";
         public override string Describir()
         {
-            return $"Fecha: {Fecha.ToShortDateString()}, Categoria: {Categoria}, Taller: {taller},  Monto: {Monto:C}, Descripcion: {Descripcion}";
+            return base.Describir() + $" | Taller: {taller}";
         }   
     }
 }

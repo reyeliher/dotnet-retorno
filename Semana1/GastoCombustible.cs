@@ -11,7 +11,7 @@ namespace Semana1
 
         public override string Describir()
         {
-            return $"Fecha: {Fecha.ToShortDateString()}, Categoria: {Categoria}, Galones: {galones}, Precio por Galon: {precioPorGalon:C}, Monto: {Monto:C},  Descripcion: {Descripcion}";
+            return base.Describir() + $" | Galones: {galones}, Precio por galón: {precioPorGalon:C}";
         }
     }
 }
