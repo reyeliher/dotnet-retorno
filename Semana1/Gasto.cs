@@ -13,7 +13,7 @@ namespace Semana1
 
         public virtual string Describir()
         {
-            return $"Fecha: {Fecha.ToShortTimeString()}, Categoria: {Categoria}, Monto: {Monto:C}, Descripcion: {Descripcion}";
+            return $"Fecha: {Fecha.ToShortDateString()}, Categoria: {Categoria}, Monto: {Monto:C}, Descripcion: {Descripcion}";
         }
 
     }

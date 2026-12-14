@@ -59,10 +59,10 @@ class Program
                     case 1:
                         DateTime fechaCombustible = LeerFecha();
                         string categoriaCombustible = "Combustible";
-                        decimal montoCombustible = LeerMonto("el monto del gasto de combustible");
-                        string descripcionCombustible = LeerTexto("Ingrese una descripción del gasto");
-                        decimal galones = LeerMonto("los galones de combustible");
+                        string descripcionCombustible = LeerTexto("Ingrese el tipo de combustible");
+                        decimal montoCombustible = LeerMonto("el monto del gasto de combustible");                        
                         decimal precioPorGalon = LeerMonto("el precio por galón");
+                        decimal galones = montoCombustible / precioPorGalon;
                         gastos.Add(new GastoCombustible { Fecha = fechaCombustible, Categoria = categoriaCombustible, Monto = montoCombustible, Descripcion = descripcionCombustible, galones = galones, precioPorGalon = precioPorGalon });
                         break;
                     case 2:
@@ -93,18 +93,7 @@ class Program
             {
                 foreach (var g in gastos)
                 {   
-                    if(g is GastoCombustible gastoCombustible)
-                    {
-                        Console.WriteLine(gastoCombustible.Describir());
-                    }
-                    else if (g is GastoMantenimiento gastoMantenimiento)
-                    {
-                        Console.WriteLine(gastoMantenimiento.Describir());
-                    }
-                    else
-                    {
-                        Console.WriteLine(g.Describir());
-                    }
+                    Console.WriteLine(g.Describir());
                    // Console.WriteLine($"{g.Fecha:d} - {g.Categoria}: ${g.Monto} ({g.Descripcion}) \n");
                 }
             }
