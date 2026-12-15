@@ -6,7 +6,7 @@ class Program
 {
     static void Main(string[] args)
     {
-        List<string> opcion = new List<string> { "1: Agregar un gasto", "2: Listar todos", "3: Mostrar el total","4: Gastos por Categoria", "5: Exportar a CSV","6: Salir" };
+        List<string> opcion = new List<string> { "1: Agregar un gasto", "2: Listar todos", "3: Mostrar el total","4: Gastos por Categoria", "5: Exportar a CSV", "6: Mostrar Reportes", "7: Salir" };
         var gasto = new Gasto();
         decimal total = 0m;
         gasto.Fecha = DateTime.Today;
@@ -26,8 +26,6 @@ class Program
         gastos.Add(new Gasto { Fecha = DateTime.Today, Categoria = "Piezas y partes", Monto = 2300.00m, Descripcion = "Gomas traseras" });
         gastos.Add(new Gasto { Fecha = DateTime.Today, Categoria = "Truck wash", Monto = 80.00m, Descripcion = "Wash" });
 
-       
-
 
 
         foreach (var op in opcion)
@@ -38,7 +36,7 @@ class Program
 
         string input = Console.ReadLine() ?? "";
 
-        while (input != "6")
+        while (input != "7")
         {
             
 
@@ -71,7 +69,7 @@ class Program
                         decimal montoMantenimiento = LeerMonto("el monto del gasto de mantenimiento");
                         string descripcionMantenimiento = LeerTexto("Ingrese una descripción del gasto");
                         string taller = LeerTexto("Ingrese el nombre del taller");
-                        gastos.Add(new GastoMantenimiento { Fecha = fechaMantenimiento, Categoria = categoriaMantenimiento, Monto = montoMantenimiento, Descripcion = descripcionMantenimiento });
+                        gastos.Add(new GastoMantenimiento { Fecha = fechaMantenimiento, Categoria = categoriaMantenimiento, Monto = montoMantenimiento, Descripcion = descripcionMantenimiento, Taller = taller });
                         break;
                     case 3:
                         DateTime fechaOtros = LeerFecha();
@@ -85,11 +83,6 @@ class Program
                         break;
                 }
 
-                //DateTime fecha = LeerFecha();
-                //string categoria = LeerTexto("Ingrese la categoría del gasto");
-                //Decimal monto = LeerMonto();
-                //string descripcion = LeerTexto("Ingrese una descripción del gasto");
-                //gastos.Add(new Gasto { Fecha = fecha, Categoria = categoria, Monto = monto, Descripcion = descripcion });
             }
             else if (input == "2")
             {
@@ -123,6 +116,17 @@ class Program
                 }
                 File.WriteAllLines("gastos.csv", csvLines);
                 Console.WriteLine(Path.GetFullPath("gastos.csv"));
+            }
+
+
+            else if (input == "6")
+            {
+                MostrarReportes(gastos);
+                Console.WriteLine("\n");
+            }
+            else
+            {
+                Console.WriteLine("Opción inválida.");
             }
             foreach (var op in opcion)
             {
@@ -186,6 +190,101 @@ class Program
         Console.WriteLine(mensaje);
         string respuesta = Console.ReadLine() ?? "";
         return respuesta;
+    }
+    static void MostrarReportes(List<Gasto> gastos) 
+    { 
+        Console.WriteLine("Total de gasto: " + gastos.Sum(g => g.Monto));
+
+        Console.WriteLine("Cantidad de gastos: " + gastos.Count);
+
+        decimal promedio = gastos.Any() ? gastos.Average(g => g.Monto) : 0m;
+        Console.WriteLine($"Gasto promedio: {promedio:N2}");
+
+       // Console.WriteLine("Gasto promedio: " + (gastos.Any() ? gastos.Average(g => g.Monto) : 0));
+
+        var gastosMayores = gastos.Where(g => g.Monto > 100).ToList();
+        Console.WriteLine("Gasto mayor a 100:" + "\n");
+        foreach (var gasto in gastosMayores)
+        {
+
+            Console.WriteLine($"{gasto.Monto:N2}: " + $" {gasto.Descripcion}");
+        }
+
+        Console.WriteLine("\n");
+
+        var gastosMasCaros = gastos.OrderByDescending(g => g.Monto).Take(3).ToList();
+
+        Console.WriteLine("Gastos más caros: " + "\n");
+        foreach (var gasto in gastosMasCaros)
+        {
+            Console.WriteLine($"Gasto caro: {gasto.Monto:N2}: {gasto.Descripcion}");
+        }
+
+        Console.WriteLine("\n");
+
+
+        var gastosMateriales = gastos.Where(g => g.Categoria == "Materiales").ToList();
+
+        Console.WriteLine("Gastos de materiales: " + "\n");
+        foreach (var gasto in gastosMateriales)
+        {
+            Console.WriteLine($"{gasto.Descripcion}");
+        }
+
+        Console.WriteLine("\n");
+
+        var descripcionesGastos = gastos.Select(g => g.Descripcion).ToList();
+
+        foreach (var gasto in descripcionesGastos)
+        {
+            Console.WriteLine(gasto);
+        }
+
+
+
+        var gastosSeguro = gastos.Any(g => g.Categoria == "Seguro");
+        if(gastosSeguro)
+        {
+            Console.WriteLine("Hay gastos de seguro. \n");
+        }
+        else
+        {
+            Console.WriteLine("No hay gastos de seguro. \n");
+        }
+
+        var gastoMasCaro = gastos.MaxBy(g => g.Monto)?? new Gasto { Monto = 0, Descripcion = "Ninguno" };
+
+        Console.WriteLine($"Gasto más caro: {gastoMasCaro.Monto:N2}: {gastoMasCaro.Descripcion} \n");
+
+        var gastosDelMes = gastos.Where(g => g.Fecha.Month == DateTime.Today.Month).ToList();
+
+        Console.WriteLine("Hay gastos del mes. \n");
+        foreach (var gasto in gastosDelMes)
+        {
+            Console.WriteLine($"{gasto.Monto:N2}: {gasto.Descripcion}");
+        }
+        Console.WriteLine("\n");
+
+        var gastosAgrupados = gastos.GroupBy(g => g.Categoria)
+            .Select(grupo => new { Categoria = grupo.Key, Total = grupo.Sum(g => g.Monto) }).OrderByDescending(grupo => grupo.Total);
+
+        Console.WriteLine("\n");
+
+        foreach (var grupo in gastosAgrupados)
+        {
+            Console.WriteLine($"{grupo.Categoria}: {grupo.Total}");
+        }
+
+        var gastosPromedio = gastos.GroupBy(g => g.Categoria)
+            .Select(grupo => new { Categoria = grupo.Key, Promedio = grupo.Average(g => g.Monto) }).OrderBy(grupo => grupo.Promedio);
+
+        Console.WriteLine("Promedio de gastos \n");
+
+        foreach (var grupo in gastosPromedio)
+        {
+            Console.WriteLine($"{grupo.Categoria}: {grupo.Promedio:N2}");
+        }
+
     }
 
 
