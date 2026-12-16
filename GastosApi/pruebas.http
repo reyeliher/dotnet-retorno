@@ -1,0 +1,60 @@
+# For more info on HTTP files go to https://aka.ms/vs/httpfile
+@host = https://localhost:7196
+
+GET {{host}}/gastos
+
+###
+
+GET {{host}}/gastos/2
+
+###
+
+POST {{host}}/gastos
+Content-Type: application/json
+
+{
+  "fecha": "2026-12-16",
+  "categoria": "Peaje",
+  "monto": 12.50,
+  "descripcion": "Peaje"
+}
+
+###
+
+POST {{host}}/gastos
+Content-Type: application/json
+
+{
+  "fecha": "2026-12-16",
+  "categoria": "Peaje",
+  "monto": -5,
+  "descripcion": "Debe dar 400"
+}
+
+###
+
+PUT {{host}}/gastos/1
+Content-Type: application/json
+
+{
+  "fecha": "2026-12-16",
+  "categoria": "Combustible",
+  "monto": 60.00,
+  "descripcion": "Diésel actualizado"
+}
+
+###
+
+PUT {{host}}/gastos/999
+Content-Type: application/json
+
+{
+  "fecha": "2026-12-16",
+  "categoria": "Combustible",
+  "monto": 60.00,
+  "descripcion": "Debe dar 404"
+}
+
+###
+
+DELETE {{host}}/gastos/1
