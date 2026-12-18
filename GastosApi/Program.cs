@@ -82,3 +82,5 @@ app.MapDelete("/gastos/{id}", (int id) =>
 
 
 app.Run();
+
+public partial class Program { }
