@@ -27,15 +27,15 @@ app.MapGet("/gastos/{id}", (int id) =>
 
 app.MapPost("/gastos", (Gasto gasto) =>
 {
-    if (gasto.Monto <= 0 || string.IsNullOrWhiteSpace(gasto.Categoria))
+    if (!ValidadorGasto.EsValido(gasto))
     {
         return Results.BadRequest("Monto debe ser mayor que cero y la categoría es obligatoria.");
     }
-        gasto.Id = gastos.Count == 0 ? 1 : gastos.Max(g => g.Id) + 1;
-        gastos.Add(gasto);
-        return Results.Created($"/gastos/{gasto.Id}", gasto);
+    gasto.Id = gastos.Count == 0 ? 1 : gastos.Max(g => g.Id) + 1;
+    gastos.Add(gasto);
+    return Results.Created($"/gastos/{gasto.Id}", gasto);
 
-   
+
 }).WithTags("Gastos")
 .Produces<Gasto>(StatusCodes.Status201Created)
 .Produces(StatusCodes.Status400BadRequest);
@@ -49,18 +49,18 @@ app.MapPut("/gastos/{id}", (int id, Gasto updatedGasto) =>
         return Results.NotFound();
     }
 
-    if (updatedGasto.Monto <= 0 || string.IsNullOrWhiteSpace(updatedGasto.Categoria))
+    if (!ValidadorGasto.EsValido(updatedGasto))
     {
         return Results.BadRequest("Monto debe ser mayor que cero y la categoría es obligatoria.");
     }
 
 
-        gasto.Fecha = updatedGasto.Fecha;
-        gasto.Categoria = updatedGasto.Categoria;
-        gasto.Monto = updatedGasto.Monto;
-        gasto.Descripcion = updatedGasto.Descripcion;
-        return Results.Ok(gasto);
-   
+    gasto.Fecha = updatedGasto.Fecha;
+    gasto.Categoria = updatedGasto.Categoria;
+    gasto.Monto = updatedGasto.Monto;
+    gasto.Descripcion = updatedGasto.Descripcion;
+    return Results.Ok(gasto);
+
 }).WithTags("Gastos")
 .Produces<Gasto>(StatusCodes.Status200OK)
 .Produces(StatusCodes.Status400BadRequest)

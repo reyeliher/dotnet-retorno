@@ -38,7 +38,7 @@ Content-Type: application/json
 
 {
   "fecha": "2026-12-16",
-  "categoria": "Combustible",
+  "categoria": "A",
   "monto": 60.00,
   "descripcion": "Diésel actualizado"
 }
